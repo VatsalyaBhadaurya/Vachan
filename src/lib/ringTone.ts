@@ -97,10 +97,12 @@ export function ringPhone(lang: 'hi' | 'en', isVisible: () => boolean, onSound: 
     report()
     ring()
   }
-  const gestures = ['pointerdown', 'pointerup', 'keydown'] as const
+  const gestures = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const
   gestures.forEach((g) => window.addEventListener(g, wake))
   const timer = window.setInterval(ring, ROUND_MS)
   report()
+  // Some browsers allow sound at once for sites the visitor already uses.
+  wake()
   ring()
 
   let stopped = false

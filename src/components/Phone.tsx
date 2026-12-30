@@ -40,6 +40,7 @@ export function Phone({ call, hospitalName }: { call: Call; hospitalName: string
   const [sound, setSound] = useState<RingSound>('blocked')
   const [answerInView, setAnswerInView] = useState(true)
   const ringing = phase === 'incoming' && live !== null
+  const ringLabel = sound === 'on' ? 'Turn ringtone off' : sound === 'off' ? 'Turn ringtone on' : 'Play ringtone'
   useEffect(() => {
     if (!ringing) return
     const isVisible = () => {
@@ -86,11 +87,11 @@ export function Phone({ call, hospitalName }: { call: Call; hospitalName: string
           type="button"
           data-ring-toggle
           className="absolute right-4 top-4 grid size-11 place-items-center rounded-full text-muted hover:text-text"
-          aria-label={sound === 'on' ? 'Turn ringtone off' : 'Turn ringtone on'}
-          title={sound === 'on' ? 'Turn ringtone off' : 'Turn ringtone on'}
+          aria-label={ringLabel}
+          title={ringLabel}
           onClick={() => ringer.current?.toggle()}
         >
-          <Icon name="speaker" off={sound !== 'on'} />
+          <Icon name="speaker" off={sound === 'off'} />
         </button>
       )}
       <div className={`flex flex-col items-center px-5 text-center ${resting ? 'pt-12' : 'pt-7'}`}>
@@ -108,6 +109,9 @@ export function Phone({ call, hospitalName }: { call: Call; hospitalName: string
       <div ref={log} role="log" aria-label="Call captions" tabIndex={0} className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-5 py-3">
         {phase === 'incoming' && (
           <p className="px-2 pt-2 text-center text-muted">For the duty desk at {hospitalName}. That is you.</p>
+        )}
+        {ringing && sound === 'blocked' && (
+          <p className="text-center text-sm font-semibold">Tap anywhere to hear it ring</p>
         )}
         {phase === 'declined' && (
           <p className="px-2 pt-2 text-center text-muted">
