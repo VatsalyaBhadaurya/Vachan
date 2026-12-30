@@ -1,25 +1,68 @@
-# VACHAN
+# VACHAN वचन
 
-An AI voice agent phones hospitals, asks what they can treat right now, and turns each answer into a record whose confidence fades with time. In an emergency it recommends the hospital with the lowest expected time to treatment, which is not always the nearest. A person always confirms.
+**Nearest is not the same as ready.** VACHAN is an AI voice agent that phones hospitals, asks what they can treat right now, and trusts each answer a little less every minute. In an emergency it recommends the hospital where treatment is expected to start soonest, and a person always confirms.
 
-**This is a simulated demo.** The district, the eight hospitals, their histories and every call are invented. Any match with a real name is a coincidence. No real calls are made. VACHAN does not diagnose or suggest treatment, and must not be used in a real emergency.
+### [Open the live demo: vachan.nextgenrl.com](https://vachan.nextgenrl.com)
 
-## Try it
+[![The home page: a phone is ringing, with a pointer that says Emergency call, pick up](docs/screenshots/hero.webp)](https://vachan.nextgenrl.com)
 
-Open the page and answer the phone. You are the hospital operator, and VACHAN calls you. The phone rings on screen at once and out loud from your first tap, because browsers block sound before that. One tap starts the call. After that it is hands-free: the microphone opens by itself after each question, and a keyboard is there for browsers that cannot listen. Without a model key, the phone plays a scripted call instead.
+> **This is a simulated demo.** The district, the eight hospitals, their histories and every call are invented. Any match with a real name is a coincidence. No hospital is called. VACHAN does not diagnose or suggest treatment, and must not be used in a real emergency.
 
-You can also press **Play demo** for a one-minute tour, or use the screens:
+## What you can do
 
-| Screen | What it shows |
+### Answer the call
+
+You run a hospital's duty desk and VACHAN rings you. Tap the green button and talk in Hindi, English or a mix. The microphone opens by itself after each question, or you can type. VACHAN writes down only what you said: "I think so" is saved as **unknown**, never as yes or no, and nothing is saved until you confirm the read-back.
+
+![A live call: answers appear in a record beside the phone, each with the operator's own words](docs/screenshots/call.webp)
+
+### Choose a hospital
+
+Two hospitals said yes to blood, one of them eight hours ago. Pick one, then drag the slider to see when the nearer hospital stops being the right choice.
+
+![Two hospital cards comparing expected minutes to treatment](docs/screenshots/choice.webp)
+
+### Run an emergency
+
+VACHAN ranks all eight hospitals by expected time to treatment, rings the top three again and explains its choice. The route appears only after a person confirms.
+
+![Ranked hospitals beside a map, with the confirmed route drawn](docs/screenshots/emergency.webp)
+
+### Watch trust fade
+
+Each ring on the map holds six answers. They thin and turn grey as they age, and VACHAN queues a new call when one gets too old. Run the clock at 60x to see it happen.
+
+![The live map of a fictional district, with one hospital's answers and their confidence](docs/screenshots/map.webp)
+
+### On a phone
+
+![Three phone screens: the incoming call, the answer button, and the evidence section](docs/screenshots/mobile.webp)
+
+## Main features
+
+| Feature | What it does |
 | --- | --- |
-| Home | The call, a two-hospital choice with a slider, the live district, and published evidence |
-| Live map | Rings that fade as answers age, a clock (1x, 60x, pause) and the call queue |
-| Calls | The phone for any of the eight hospitals, and three scripted replays (Hindi, English, Hinglish) |
-| Emergency | A ranking, a re-call of the top three, a re-ranking and a human confirmation |
-| How it works | The formula, assumptions, limits and a pilot plan |
-| Privacy | Privacy policy, citation and photo credits |
+| Live AI call | A hands-free conversation that handles unsure, busy and on-call answers |
+| Honest records | Every yes or no needs the operator's own words behind it. Yes, no and unknown stay separate |
+| Fading trust | Each resource loses confidence at its own speed |
+| Explained ranking | Travel time plus the risk of being sent on, in plain words |
+| Human confirmation | The system suggests and a person decides |
+| Works without AI | Scripted calls, the map and the ranking all run without a model key |
+| Accessible | Text for all speech, keyboard control, reduced motion, and never colour alone |
 
-A strip at the end of every screen shows which of the six parts a visitor has tried and offers the next one.
+A one-minute guided demo is built in. A strip at the end of every screen shows which of the six parts you have tried and offers the next one. The phone rings out loud from your first tap, because browsers block sound before that.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  V[Visitor's browser] -->|site| P[GitHub Pages]
+  V -->|/api/call| W[Cloudflare Worker]
+  W -->|text of the call| G[Gemini]
+  W -->|checked record| V
+```
+
+The map, ranking and fading trust run in the browser. The Worker holds the API key, validates each reply and applies the "unknown" rule.
 
 ## Setup
 
@@ -97,7 +140,7 @@ All of them are illustrative, to be measured in a pilot. They live in `src/engin
 
 The figures and the quotation on the home page come from published sources, linked beside each one and listed in `src/data/evidence.ts`. They describe the problem, not VACHAN. There are no testimonials and no impact figures, because VACHAN has not been used in a hospital.
 
-Photos are openly licensed and credited beside each one. The people shown have no link to VACHAN or to the studies.
+Photos on the site are openly licensed and credited beside each one, and in `src/data/photos.ts`. Two of them appear in the screenshots above: [an ambulance in Kolkata](https://commons.wikimedia.org/wiki/File:Kolkata_62_(24594187873).jpg) by juggadery (CC BY 2.0), and [a mother and baby in Odisha](https://commons.wikimedia.org/wiki/File:Changing_lives_Ante_and_post_natal_care_for_mums_and_babies_in_Orissa_(6835364123).jpg) by DFID (CC BY-SA 2.0). The people shown have no link to VACHAN or to the studies.
 
 ## Limits
 
