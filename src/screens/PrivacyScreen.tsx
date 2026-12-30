@@ -21,7 +21,7 @@ export function PrivacyScreen() {
           <li><strong>No account, cookies, ads or analytics.</strong> Your progress and the simulated records stay in this page and vanish when you reload it.</li>
           <li><strong>In a Live AI call, the text of what you say or type is sent to an AI provider</strong> through our server, so it can reply. The provider is Google (Gemini) or, if we switch, Anthropic (Claude). It may keep and review that text under its own terms. We do not save or log it.</li>
           <li><strong>We never receive your voice recording.</strong> Your browser turns speech into text, and some browsers, including Chrome, send the audio to their own service to do that. Use the keyboard to avoid this.</li>
-          <li><strong>Your IP address</strong> is held briefly in our server’s memory to stop abuse. Our hosting provider also handles it to deliver the site.</li>
+          <li><strong>Your IP address</strong> is held briefly in our server’s memory to stop abuse. Our hosts, GitHub and Cloudflare, also handle it to deliver the site.</li>
           <li><strong>Please do not enter real patient or hospital details.</strong> This is a simulated demo.</li>
         </ul>
         <p className="mt-3">

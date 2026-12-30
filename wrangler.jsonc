@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "vachan-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "vachan.nextgenrl.com/api/*", "zone_name": "nextgenrl.com" }],
+  // Run in Mumbai: near the visitors, and in a country where the Gemini API is offered.
+  "placement": { "region": "gcp:asia-south1" }
+}

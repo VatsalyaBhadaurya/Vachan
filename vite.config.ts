@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { loadEnv, type Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 
-/** Serves api/call.ts during `npm run dev`, as Vercel does once deployed. */
+/** Serves api/call.ts during `npm run dev`, as the Cloudflare Worker does once deployed. */
 function localApi(mode: string): Plugin {
   return {
     name: 'local-api',

@@ -26,6 +26,7 @@ export async function POST(request: Request): Promise<Response> {
     return fail(503, 'not_configured', 'Live AI is not set up on this site. Scripted replay works without it.')
   }
   const visitor =
+    request.headers.get('cf-connecting-ip') ??
     request.headers.get('x-real-ip') ??
     request.headers.get('x-forwarded-for')?.split(',')[0].trim() ??
     'unknown'

@@ -36,7 +36,7 @@ Everything except Live AI works without a key.
 
 ## Environment variables
 
-Copy `.env.example` to `.env.local`, or set these in Vercel under Settings > Environment Variables.
+Copy `.env.example` to `.env.local`, or set them as Worker secrets for the live site (see Deploy).
 
 | Name | Needed for | Notes |
 | --- | --- | --- |
@@ -49,17 +49,27 @@ Set one key, not both. Only the server function reads it. Never prefix it with `
 
 On Gemini's free tier, Google may use what visitors type to improve its products, and people may review it. Google also requires the paid tier for users in the EEA, Switzerland or the UK. For a public link, use a project with billing on.
 
-## Deploy to Vercel
+## Deploy: GitHub Pages and Cloudflare
 
-Import the repository. Vercel detects Vite and serves `api/call.ts` as a function. Add the variables above if you want Live AI, then redeploy.
+GitHub Pages serves the site. GitHub Pages cannot run code or keep a key secret, so a small Cloudflare Worker answers `vachan.nextgenrl.com/api/*`. Both share one address.
 
-To serve it at `vachan.nextgenrl.com`, whose DNS is on Cloudflare:
+**Site.** Every push to `main` runs the tests and publishes through `.github/workflows/pages.yml`. In Cloudflare, `nextgenrl.com` > DNS needs one record:
 
-1. In Vercel, open the project's Settings > Domains and add `vachan.nextgenrl.com`. Vercel shows a CNAME target.
-2. In Cloudflare, open `nextgenrl.com` > DNS and add a CNAME record named `vachan` with that target. Set it to **DNS only** (grey cloud), so Vercel can issue the certificate and the rate limit sees each visitor's own address.
-3. Wait for Vercel to show the domain as valid.
+| Type | Name | Target | Proxy |
+| --- | --- | --- | --- |
+| CNAME | `vachan` | `vatsalyabhadaurya.github.io` | Proxied (orange cloud) |
 
-GitHub Pages, which serves the main site, cannot run `api/call.ts`, so Live AI would not work there.
+The Worker runs only when the record is proxied.
+
+**Live AI.** Once, from this folder:
+
+```bash
+npx wrangler@4 login
+npm run deploy:api
+npx wrangler@4 secret put GEMINI_API_KEY
+```
+
+Run `npm run deploy:api` again after changing `api/`, `shared/` or `worker/`. The settings are in `wrangler.jsonc`. Until the Worker is live, the phone plays the scripted call.
 
 ## How the ranking works
 
@@ -113,7 +123,8 @@ src/data/     fictional hospitals, emergencies and scripts
 src/state/    reducer, clock and call timers
 src/screens/  home, calls, map, emergency and how it works
 shared/       Live AI prompt, schema, turn logic and rate limit
-api/call.ts   the serverless function
+api/call.ts   the Live AI handler
+worker/       Cloudflare Worker that serves it
 tests/        unit tests, including the required A versus B case
 ```
 
