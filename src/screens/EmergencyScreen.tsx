@@ -169,7 +169,7 @@ function Decision({ ranking, needed, now, locked }: {
       )}
       {phase === 'confirmed' && confirmed && (
         <>
-          <h2 className="text-xl font-bold">✓ Confirmed by a person at {formatClock(confirmed.at)}</h2>
+          <h2 className="text-xl font-bold">✓ {confirmed.byDemo ? 'Confirmed by the demo, in place of a person' : `Confirmed by you at ${formatClock(confirmed.at)}`}</h2>
           <p className="mt-1 text-lg">
             Route to {top.hospital.name}: {top.travelMinutes} minutes.
           </p>

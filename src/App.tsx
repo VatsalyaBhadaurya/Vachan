@@ -29,7 +29,7 @@ export function App() {
           <span className="text-2xl font-extrabold">VACHAN</span>
           <span lang="hi" className="text-lg text-muted">वचन</span>
         </div>
-        <nav aria-label="Screens" className="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+        <nav aria-label="Screens" className="order-4 w-full lg:order-2 lg:w-auto lg:flex-1">
           <ul className="flex justify-between gap-1 sm:justify-start sm:gap-2">
             {NAV.map(({ route: r, label }) => (
               <li key={r}>
@@ -47,8 +47,10 @@ export function App() {
             ))}
           </ul>
         </nav>
-        <ClockControl locked={inDemo} />
-        <button type="button" className="btn btn-primary" onClick={demo.start} disabled={inDemo}>
+        <div className="order-3">
+          <ClockControl locked={inDemo} />
+        </div>
+        <button type="button" className="btn btn-primary order-2 ml-auto lg:order-4 lg:ml-0" onClick={demo.start} disabled={inDemo}>
           Play demo
         </button>
       </header>

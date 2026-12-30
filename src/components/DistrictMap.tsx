@@ -72,8 +72,8 @@ export function DistrictMap({
   const bend =
     incident && target
       ? {
-          x: (incident.x + target.x) / 2 + (target.y - incident.y) * 0.14,
-          y: (incident.y + target.y) / 2 - (target.x - incident.x) * 0.14,
+          x: (incident.x + target.x) / 2 - (target.y - incident.y) * 0.14,
+          y: (incident.y + target.y) / 2 + (target.x - incident.x) * 0.14,
         }
       : null
 
@@ -179,7 +179,7 @@ export function DistrictMap({
               {h.short}
             </text>
             {rank && (
-              <g transform={`translate(${R - 4} ${-R + 4})`}>
+              <g transform={`translate(${R + 6} ${-R - 6})`}>
                 <circle r="18" fill="var(--color-text)" />
                 <text textAnchor="middle" y="8" fill="var(--color-ink)" fontSize="23" fontWeight="700">
                   {rank}

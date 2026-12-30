@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnswerTable } from '../components/AnswerTable'
 import { DistrictMap } from '../components/DistrictMap'
 import { ScreenTitle } from '../components/ScreenTitle'
@@ -12,6 +12,11 @@ export function MapScreen({ locked }: { locked: boolean }) {
   const { hospitals, now, ringing } = state
   const [selectedId, setSelectedId] = useState('meghdhara')
   const selected = hospitals.find((h) => h.id === selectedId)!
+  const mapArea = useRef<HTMLDivElement>(null)
+  // During the guided demo the whole map must stay visible above the caption bar.
+  useEffect(() => {
+    if (locked) mapArea.current?.scrollIntoView({ block: 'start' })
+  }, [locked])
   const queue = callQueue(hospitals, now)
   const wait = minutesUntilCallAllowed(selected.lastCallAt, now)
   const selectedRinging = ringing.includes(selected.id)
@@ -21,7 +26,7 @@ export function MapScreen({ locked }: { locked: boolean }) {
       <ScreenTitle title="Who can treat a patient right now?">
         Each ring is what a hospital last told VACHAN. Bright means recently confirmed. As the answer ages, the ring thins and turns grey.
       </ScreenTitle>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(320px,1fr)]">
+      <div ref={mapArea} className="grid scroll-mt-12 gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(320px,1fr)]">
         <div className="min-w-0">
           <DistrictMap
             hospitals={hospitals}

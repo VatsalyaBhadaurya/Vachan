@@ -65,7 +65,7 @@ export function useDemo() {
     }
     const timer = window.setTimeout(() => {
       if (step === CONFIRM_STEP && latest.current.emergency?.phase === 'reranked') {
-        dispatch({ type: 'emergencyConfirm', hospitalId: 'meghdhara' })
+        dispatch({ type: 'emergencyConfirm', hospitalId: 'meghdhara', byDemo: true })
       }
       setStep(step + 1 < DEMO_STEPS.length ? step + 1 : null)
     }, DEMO_STEPS[step].ms)

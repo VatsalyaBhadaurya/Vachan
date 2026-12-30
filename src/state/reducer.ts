@@ -17,8 +17,8 @@ export interface Emergency {
   type: EmergencyId
   needed: Resource[]
   phase: EmergencyPhase
-  /** Set by a person pressing the confirm button. Freezes the ranking. */
-  confirmed: { hospitalId: string; at: number } | null
+  /** Set by the confirm button. Freezes the ranking. */
+  confirmed: { hospitalId: string; at: number; byDemo: boolean } | null
 }
 
 export interface State {
@@ -41,7 +41,7 @@ export type Action =
   | { type: 'emergencyRank' }
   | { type: 'emergencyRecall' }
   | { type: 'emergencyRecallDone' }
-  | { type: 'emergencyConfirm'; hospitalId: string }
+  | { type: 'emergencyConfirm'; hospitalId: string; byDemo?: boolean }
   | { type: 'emergencyClose' }
   | { type: 'restore'; state: State }
 
@@ -142,7 +142,7 @@ export function reducer(state: State, action: Action): State {
             emergency: {
               ...e,
               phase: 'confirmed',
-              confirmed: { hospitalId: action.hospitalId, at: state.now },
+              confirmed: { hospitalId: action.hospitalId, at: state.now, byDemo: action.byDemo ?? false },
             },
           }
         : state

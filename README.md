@@ -1,0 +1,92 @@
+# VACHAN
+
+An AI voice agent phones hospitals, asks what they can treat right now, and turns each answer into a record whose confidence fades with time. In an emergency it recommends the hospital with the lowest expected time to treatment, which is not always the nearest. A person always confirms.
+
+**This is a simulated demo.** The district, the eight hospitals, their histories and every call are invented. Any match with a real name is a coincidence. No real calls are made. VACHAN does not diagnose or suggest treatment, and must not be used in a real emergency.
+
+## Try it
+
+Press **Play demo** for a one-minute guided tour, or use the four screens:
+
+| Screen | What it shows |
+| --- | --- |
+| Live map | Rings that fade as answers age, a clock (1x, 60x, pause) and the call queue |
+| Calls | Three scripted replays (Hindi, English, Hinglish) and a Live AI call where you play the operator |
+| Emergency | A ranking, a re-call of the top three, a re-ranking and a human confirmation |
+| How it works | The formula, assumptions, limits and a pilot plan |
+
+## Setup
+
+Needs Node 20 or later.
+
+```bash
+npm install
+npm run dev     # app and the /api/call function, on http://localhost:5173
+npm test
+npm run build
+```
+
+Everything except Live AI works without a key.
+
+## Environment variables
+
+Copy `.env.example` to `.env.local`, or set these in Vercel under Settings > Environment Variables.
+
+| Name | Needed for | Notes |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | Live AI | Read only by the server function. Never prefix it with `VITE_`. |
+| `ANTHROPIC_MODEL` | Optional | Defaults to `claude-opus-5-6`. The model must support structured outputs and the `effort` setting. |
+
+## Deploy to Vercel
+
+Import the repository. Vercel detects Vite and serves `api/call.ts` as a function. Add the variables above if you want Live AI, then redeploy.
+
+## How the ranking works
+
+```
+reliability     = (correct + 4) / (checked + 5)
+confidence      = reliability * 0.5 ^ (age / halfLife)
+pReady          = 0.5 + (observed - 0.5) * confidence     observed: yes = 1, no = 0
+pAll            = product of pReady over the needed resources
+expectedMinutes = travelMinutes + (1 - pAll) * 60
+```
+
+An unknown answer, or a resource nobody asked about, has confidence 0 and pReady 0.5. The lowest expectedMinutes ranks first.
+
+## Assumptions
+
+All of them are illustrative, to be measured in a pilot. They live in `src/engine/config.ts`.
+
+- Half-lives in minutes: ICU bed 60, ventilator 120, blood 240, anaesthetist 240, surgeon 240, oxygen 720.
+- A failed transfer costs 60 minutes.
+- A call is queued below 0.6 confidence, with at least 30 minutes between routine calls to one hospital. An emergency overrides the wait.
+- Resources are independent of each other.
+- Travel time is straight-line distance on the fictional map.
+
+## Limits
+
+- Someone on call counts as a yes. The arrival time is shown but not added to the expected minutes.
+- Blood group is recorded but not matched to a patient.
+- The resource list for each emergency is an example and needs clinician review.
+- Hindi speech depends on the device. Text is always shown, and a call plays as text when no Hindi voice is installed.
+- Speech input works only in some browsers, which may send audio to their own speech service.
+- The rate limit (15 turns a minute and 120 an hour per visitor) is held in memory by each server instance. It slows abuse but is not a hard cap, so set a spend limit with the model provider too.
+
+## Live AI safeguards
+
+- The server validates the model's JSON, retries once, then shows an error.
+- A yes or no without the operator's own words, or resting on a hedge such as "I think so" or "shayad", is stored as unknown.
+- A record reaches the map only after the operator confirms the read-back.
+- Each call is capped at 20 operator turns. What visitors type is sent to the model provider, and this app does not log it.
+
+## Code map
+
+```
+src/engine/   confidence engine and explanation (pure functions)
+src/data/     fictional hospitals, emergencies and scripts
+src/state/    reducer, clock and call timers
+src/screens/  the four screens
+shared/       Live AI prompt, schema, turn logic and rate limit
+api/call.ts   the serverless function
+tests/        unit tests, including the required A versus B case
+```
