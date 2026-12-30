@@ -6,7 +6,7 @@ An AI voice agent phones hospitals, asks what they can treat right now, and turn
 
 ## Try it
 
-Open the page and answer the phone. You are the hospital operator, and VACHAN calls you. One tap starts the call. After that it is hands-free: the microphone opens by itself after each question, and a keyboard is there for browsers that cannot listen. Without a model key, the phone plays a scripted call instead.
+Open the page and answer the phone. You are the hospital operator, and VACHAN calls you. The phone rings on screen at once and out loud from your first tap, because browsers block sound before that. One tap starts the call. After that it is hands-free: the microphone opens by itself after each question, and a keyboard is there for browsers that cannot listen. Without a model key, the phone plays a scripted call instead.
 
 You can also press **Play demo** for a one-minute tour, or use the screens:
 
@@ -17,6 +17,9 @@ You can also press **Play demo** for a one-minute tour, or use the screens:
 | Calls | The phone for any of the eight hospitals, and three scripted replays (Hindi, English, Hinglish) |
 | Emergency | A ranking, a re-call of the top three, a re-ranking and a human confirmation |
 | How it works | The formula, assumptions, limits and a pilot plan |
+| Privacy | Privacy policy, citation and photo credits |
+
+A strip at the end of every screen shows which of the six parts a visitor has tried and offers the next one.
 
 ## Setup
 
@@ -50,6 +53,14 @@ On Gemini's free tier, Google may use what visitors type to improve its products
 
 Import the repository. Vercel detects Vite and serves `api/call.ts` as a function. Add the variables above if you want Live AI, then redeploy.
 
+To serve it at `vachan.nextgenrl.com`, whose DNS is on Cloudflare:
+
+1. In Vercel, open the project's Settings > Domains and add `vachan.nextgenrl.com`. Vercel shows a CNAME target.
+2. In Cloudflare, open `nextgenrl.com` > DNS and add a CNAME record named `vachan` with that target. Set it to **DNS only** (grey cloud), so Vercel can issue the certificate and the rate limit sees each visitor's own address.
+3. Wait for Vercel to show the domain as valid.
+
+GitHub Pages, which serves the main site, cannot run `api/call.ts`, so Live AI would not work there.
+
 ## How the ranking works
 
 ```
@@ -75,6 +86,8 @@ All of them are illustrative, to be measured in a pilot. They live in `src/engin
 ## Evidence
 
 The figures and the quotation on the home page come from published sources, linked beside each one and listed in `src/data/evidence.ts`. They describe the problem, not VACHAN. There are no testimonials and no impact figures, because VACHAN has not been used in a hospital.
+
+Photos are openly licensed and credited beside each one. The people shown have no link to VACHAN or to the studies.
 
 ## Limits
 
@@ -103,3 +116,14 @@ shared/       Live AI prompt, schema, turn logic and rate limit
 api/call.ts   the serverless function
 tests/        unit tests, including the required A versus B case
 ```
+
+## Company, licence and privacy
+
+**Nextgen Research Lab and Infrastructure Development Private Limited**
+
+- CIN: U62099UP2022PTC162905
+- Phone: +91 70421 83366
+- Email: vatsalya@nextgenrl.com
+- Website: https://nextgenrl.com
+
+You may use VACHAN only with a visible citation, and nobody else may claim it as their own. See [LICENSE](LICENSE) and [CITATION.cff](CITATION.cff). The privacy policy is in [PRIVACY.md](PRIVACY.md).

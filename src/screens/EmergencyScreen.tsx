@@ -7,6 +7,7 @@ import { FAILED_TRANSFER_MINUTES, RECALL_TOP_N, RESOURCES, type Resource } from 
 import type { Ranked } from '../engine/confidence'
 import { explainWinner } from '../engine/explain'
 import { formatAge, formatClock, percent, RESOURCE_LABEL, STATUS_GLYPH, STATUS_LABEL } from '../lib/format'
+import { markStep } from '../lib/journey'
 import { prefersReducedMotion, useFlip } from '../lib/useFlip'
 import { currentRanking } from '../state/reducer'
 import { useStore } from '../state/store'
@@ -26,6 +27,9 @@ export function EmergencyScreen({ locked }: { locked: boolean }) {
       results.current?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
     }
   }, [phase])
+  useEffect(() => {
+    if (phase === 'confirmed' && !locked) markStep('emergency')
+  }, [phase, locked])
 
   return (
     <>

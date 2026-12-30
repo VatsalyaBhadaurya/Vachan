@@ -1,0 +1,41 @@
+VACHAN Citation Licence, version 1.0
+
+Copyright (c) 2026 Nextgen Research Lab and Infrastructure Development Private Limited
+CIN U62099UP2022PTC162905. All rights not granted below are reserved.
+
+"The Work" means the source code, text, design and documentation in this
+repository, except the third-party material listed in section 5.
+
+1. Permission. You may use, run, copy, adapt and share the Work, free of charge,
+   if you meet every condition in sections 2 to 4.
+
+2. Citation. Every copy, adaptation, deployment, publication, presentation or
+   competition entry that uses the Work, or a substantial part of it, must show
+   this citation where its audience will see it:
+
+     VACHAN, by Nextgen Research Lab and Infrastructure Development Private Limited (https://nextgenrl.com).
+     Source: https://github.com/VatsalyaBhadaurya/Vachan
+
+   If you changed the Work, say so next to the citation.
+
+3. No false claim. You may not claim, state or imply that you or anyone else
+   created or owns the Work, or that the company endorses you or your version.
+   This licence gives no right to use the company's names or logos except in the
+   citation.
+
+4. Keep this licence. Include this file, unchanged, with every copy or
+   adaptation of the source code.
+
+5. Third-party material. The photos in public/photos, the fonts and the software
+   packages belong to their authors and keep their own licences. Photo credits
+   are in src/data/photos.ts and on the site's "Privacy, citation and credits"
+   page.
+
+6. Ending. Permission ends if you break a condition. It returns if you fix the
+   breach within 30 days of learning about it.
+
+7. No warranty. The Work is a simulated demonstration, provided "as is", without
+   warranty of any kind. It is not a medical device or an emergency service. As
+   far as the law allows, the company is not liable for any loss from its use.
+
+Questions or other permissions: vatsalya@nextgenrl.com, +91 70421 83366

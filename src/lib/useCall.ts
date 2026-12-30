@@ -5,6 +5,7 @@ import type { TranscriptLine } from '../components/CallParts'
 import type { SpokenAnswers } from '../data/hospitals'
 import { heardSoFar, SCRIPTS } from '../data/scripts'
 import { useStore } from '../state/store'
+import { markStep } from './journey'
 import { playRingTone } from './ringTone'
 import { canListen, createRecognition, speakLine, unlockSpeech, type Recognition } from './speech'
 
@@ -161,6 +162,7 @@ export function useCall(hospitalId: string) {
 
   const finish = () => {
     stopAll()
+    markStep('call')
     setPhase('ended')
   }
 

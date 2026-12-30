@@ -1,5 +1,9 @@
+import { useEffect } from 'react'
 import { ClockControl } from './components/ClockControl'
 import { DemoBar } from './components/DemoBar'
+import { Footer } from './components/Footer'
+import { JourneyStrip } from './components/JourneyStrip'
+import { markStep } from './lib/journey'
 import { useDemo } from './lib/useDemo'
 import { go, useRoute, type Route } from './lib/useRoute'
 import { CallScreen } from './screens/CallScreen'
@@ -7,6 +11,7 @@ import { EmergencyScreen } from './screens/EmergencyScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { HowScreen } from './screens/HowScreen'
 import { MapScreen } from './screens/MapScreen'
+import { PrivacyScreen } from './screens/PrivacyScreen'
 
 const NAV: { route: Route; label: string }[] = [
   { route: 'call', label: 'Calls' },
@@ -20,6 +25,9 @@ export function App() {
   const demo = useDemo()
   const inDemo = demo.step !== null
   const home = route === 'home'
+  useEffect(() => {
+    if (!inDemo && (route === 'map' || route === 'how')) markStep(route)
+  }, [route, inDemo])
   const leaveDemo = () => inDemo && demo.skip()
 
   return (
@@ -75,9 +83,17 @@ export function App() {
             {route === 'call' && <CallScreen />}
             {route === 'emergency' && <EmergencyScreen locked={inDemo} />}
             {route === 'how' && <HowScreen />}
+            {route === 'privacy' && <PrivacyScreen />}
           </main>
         )}
       </div>
+
+      {!inDemo && (
+        <>
+          <JourneyStrip />
+          <Footer />
+        </>
+      )}
 
       {demo.step !== null && (
         <DemoBar

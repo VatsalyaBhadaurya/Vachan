@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { MAX_OPERATOR_CHARS } from '../../shared/limits'
 import { RESOURCES } from '../engine/config'
+import { ringPhone, type RingSound } from '../lib/ringTone'
 import type { Call } from '../lib/useCall'
+import { prefersReducedMotion } from '../lib/useFlip'
 import { arc } from './DistrictMap'
 import { Icon } from './Icons'
 
@@ -31,6 +33,40 @@ export function Phone({ call, hospitalName }: { call: Call; hospitalName: string
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   }, [lines.length, interim, notice])
+  // The phone rings until it is answered, declined or left behind.
+  const phone = useRef<HTMLElement>(null)
+  const answerSpot = useRef<HTMLDivElement>(null)
+  const ringer = useRef<ReturnType<typeof ringPhone> | null>(null)
+  const [sound, setSound] = useState<RingSound>('blocked')
+  const [answerInView, setAnswerInView] = useState(true)
+  const ringing = phase === 'incoming' && live !== null
+  useEffect(() => {
+    if (!ringing) return
+    const isVisible = () => {
+      const box = phone.current?.getBoundingClientRect()
+      return Boolean(box && box.bottom > 80 && box.top < window.innerHeight - 40)
+    }
+    const r = (ringer.current = ringPhone(call.lang, isVisible, setSound))
+    return r.stop
+  }, [ringing, call.lang])
+  useEffect(() => {
+    if (phase !== 'incoming' || !answerSpot.current) return
+    const watch = new IntersectionObserver(([e]) => setAnswerInView(e.isIntersecting), { threshold: 0.6 })
+    watch.observe(answerSpot.current)
+    return () => watch.disconnect()
+  }, [phase])
+  const pickUp = () => {
+    ringer.current?.stop()
+    call.answer()
+    if (!answerInView) {
+      // Wait a moment: the text above the phone changes when the call starts.
+      window.setTimeout(
+        () => phone.current?.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }),
+        80,
+      )
+    }
+  }
+
   useEffect(() => {
     if (call.typing) input.current?.focus()
   }, [call.typing])
@@ -43,7 +79,20 @@ export function Phone({ call, hospitalName }: { call: Call; hospitalName: string
   }
 
   return (
-    <section className="phone night" aria-label="Simulated phone call">
+    <>
+    <section ref={phone} className="phone night relative" aria-label="Simulated phone call">
+      {phase === 'incoming' && (
+        <button
+          type="button"
+          data-ring-toggle
+          className="absolute right-4 top-4 grid size-11 place-items-center rounded-full text-muted hover:text-text"
+          aria-label={sound === 'on' ? 'Turn ringtone off' : 'Turn ringtone on'}
+          title={sound === 'on' ? 'Turn ringtone off' : 'Turn ringtone on'}
+          onClick={() => ringer.current?.toggle()}
+        >
+          <Icon name="speaker" off={sound !== 'on'} />
+        </button>
+      )}
       <div className={`flex flex-col items-center px-5 text-center ${resting ? 'pt-12' : 'pt-7'}`}>
         <Emblem known={RESOURCES.map((r) => Boolean(record[r]))} pulsing={phase === 'incoming' || activity === 'speaking'} small={!resting} />
         <h2 className={`font-bold ${resting ? 'mt-5 text-3xl' : 'mt-2 text-xl'}`}>VACHAN</h2>
@@ -124,7 +173,7 @@ export function Phone({ call, hospitalName }: { call: Call; hospitalName: string
         </div>
       ) : (
         <div className="px-8 pb-9">
-          <div className="mb-6 flex justify-center">
+          <div className={`flex justify-center ${phase === 'incoming' ? 'mb-20' : 'mb-6'}`}>
             <div className="seg" role="group" aria-label="Language you will speak">
               <button type="button" lang="hi" aria-pressed={call.lang === 'hi'} onClick={() => call.setLang('hi')}>हिन्दी</button>
               <button type="button" aria-pressed={call.lang === 'en'} onClick={() => call.setLang('en')}>English</button>
@@ -136,19 +185,37 @@ export function Phone({ call, hospitalName }: { call: Call; hospitalName: string
                 <Icon name="phone" className="size-8 rotate-[135deg]" />
               </Round>
             )}
-            <Round
-              label={phase === 'incoming' ? 'Answer the call' : 'Call again'}
-              kind="answer"
-              big
-              disabled={live === null}
-              onClick={call.answer}
-            >
-              <Icon name="phone" className={`size-8 ${phase === 'incoming' ? 'wiggle' : ''}`} />
-            </Round>
+            <div ref={answerSpot} className="relative">
+              {phase === 'incoming' && <p className="pick-up" aria-hidden="true">Emergency call. Pick up!</p>}
+              <Round
+                label={phase === 'incoming' ? 'Answer the call' : 'Call again'}
+                kind="answer"
+                big
+                disabled={live === null}
+                onClick={pickUp}
+              >
+                <Icon name="phone" className={`size-8 ${phase === 'incoming' ? 'wiggle' : ''}`} />
+              </Round>
+            </div>
           </div>
         </div>
       )}
     </section>
+    {phase === 'incoming' && !answerInView && (
+      <aside className="call-banner night" aria-label="Incoming simulated call">
+        <div className="min-w-0 flex-1">
+          <p className="text-lg font-bold leading-tight">Emergency call</p>
+          <p className="text-sm text-muted">VACHAN is ringing you. Pick up.</p>
+        </div>
+        <Round label="Decline the call" kind="end" onClick={call.decline}>
+          <Icon name="phone" className="size-7 rotate-[135deg]" />
+        </Round>
+        <Round label="Answer the call" kind="answer" disabled={live === null} onClick={pickUp}>
+          <Icon name="phone" className="size-7 wiggle" />
+        </Round>
+      </aside>
+    )}
+    </>
   )
 }
 

@@ -1,12 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnswerRows } from '../components/CallParts'
 import { DistrictMap } from '../components/DistrictMap'
 import { Phone } from '../components/Phone'
+import { Photo } from '../components/Photo'
 import { EMERGENCIES, type EmergencyId } from '../data/emergencies'
 import { FACTS, TESTIMONY } from '../data/evidence'
+import { PHOTOS } from '../data/photos'
 import { FAILED_TRANSFER_MINUTES } from '../engine/config'
 import { confidence, rankHospitals, type EngineHospital } from '../engine/confidence'
 import { percent } from '../lib/format'
+import { goToStep, markStep } from '../lib/journey'
 import { useCall } from '../lib/useCall'
 import { go } from '../lib/useRoute'
 import { useStore } from '../state/store'
@@ -16,6 +19,7 @@ const HERO_HOSPITAL = 'ujaliban'
 const HERO_HALF_LIFE_SECONDS = 25
 
 export function HomeScreen({ onDemo }: { onDemo: () => void }) {
+  useEffect(() => window.scrollTo(0, 0), [])
   return (
     <>
       <Hero onDemo={onDemo} />
@@ -32,7 +36,7 @@ function Hero({ onDemo }: { onDemo: () => void }) {
   const call = useCall(HERO_HOSPITAL)
   const [age, setAge] = useState(0)
   const started = call.phase === 'connecting' || call.phase === 'active'
-  const showRecord = started || Object.keys(call.record).length > 0
+  const showRecord = started || call.phase === 'ended'
   const saved = state.hospitals.find((h) => h.id === call.savedTo)
 
   useEffect(() => {
@@ -66,6 +70,9 @@ function Hero({ onDemo }: { onDemo: () => void }) {
                 </p>
               ) : (
                 <p className="mt-3 text-sm text-muted">Only your own words count. If you sound unsure, it writes “unknown”, never “no”.</p>
+              )}
+              {call.phase === 'ended' && (
+                <button type="button" className="btn btn-primary mt-4" onClick={() => goToStep('choose')}>Next: where would you send her?</button>
               )}
             </div>
           ) : (
@@ -126,10 +133,15 @@ function Choice() {
 
   return (
     <section className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-28" aria-labelledby="choice-title">
-      <h2 id="choice-title" className="headline max-w-[18ch]">She needs blood. Where do you send the ambulance?</h2>
-      <p className="mt-4 max-w-[60ch] text-lg text-muted">
-        Both hospitals said yes when they were asked. One is twice as far. Choose before you read on.
-      </p>
+      <div className="grid items-start gap-x-12 gap-y-8 md:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+        <div>
+          <h2 id="choice-title" className="headline max-w-[18ch]">She needs blood. Where do you send the ambulance?</h2>
+          <p className="mt-4 max-w-[60ch] text-lg text-muted">
+            Both hospitals said yes when they were asked. One is twice as far. Choose before you read on.
+          </p>
+        </div>
+        <Photo photo={PHOTOS.ambulance} sizes="(min-width: 768px) 420px, 92vw" />
+      </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {pair.map((h) => {
@@ -141,7 +153,10 @@ function Choice() {
               key={h.id}
               type="button"
               aria-pressed={mine}
-              onClick={() => setPicked(h.id)}
+              onClick={() => {
+                setPicked(h.id)
+                markStep('choose')
+              }}
               className={`choice text-left ${mine ? 'choice-on' : ''}`}
             >
               <span className="block text-2xl font-bold">{h.label}</span>
@@ -196,6 +211,13 @@ function Choice() {
           <p className="mt-3 text-sm text-muted">
             An example, not a result. It uses VACHAN’s real formula with assumed numbers, including {FAILED_TRANSFER_MINUTES} minutes lost when a hospital cannot treat. <a className="link" href="#/how">See the formula</a>
           </p>
+          <button
+            type="button"
+            className="btn btn-primary mt-5"
+            onClick={() => document.getElementById('district-title')?.scrollIntoView({ block: 'center' })}
+          >
+            Next: run a whole district
+          </button>
         </div>
       )}
     </section>
@@ -235,25 +257,40 @@ function District({ onDemo }: { onDemo: () => void }) {
 }
 
 function Evidence() {
+  const section = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const watch = new IntersectionObserver(([e]) => e.isIntersecting && markStep('why'), { rootMargin: '-45% 0px' })
+    watch.observe(section.current!)
+    return () => watch.disconnect()
+  }, [])
   return (
-    <section className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-28" aria-label="Why this matters">
-      <figure>
-        <blockquote cite={TESTIMONY.url} className="display max-w-[15ch]">“{TESTIMONY.quote}”</blockquote>
-        <figcaption className="mt-6 max-w-[62ch] text-lg">
-          {TESTIMONY.context}
-          <a className="link mt-2 block text-base" href={TESTIMONY.url} target="_blank" rel="noreferrer">{TESTIMONY.source}</a>
-        </figcaption>
-      </figure>
+    <section ref={section} className="mx-auto max-w-[1280px] px-4 py-20 sm:px-6 lg:py-28" aria-labelledby="why-title">
+      <h2 id="why-title" className="sr-only">Why this matters</h2>
+      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-2">
+        <figure>
+          <blockquote cite={TESTIMONY.url} className="display quote">“{TESTIMONY.quote}”</blockquote>
+          <figcaption className="mt-6 max-w-[62ch] text-lg">
+            {TESTIMONY.context}
+            <a className="link mt-2 block text-base" href={TESTIMONY.url} target="_blank" rel="noreferrer">{TESTIMONY.source}</a>
+          </figcaption>
+        </figure>
+        <Photo photo={PHOTOS.mother} sizes="(min-width: 1024px) 600px, 92vw" />
+      </div>
 
       <h2 className="headline mt-20">The gap is already documented.</h2>
       <dl className="mt-6">
         {FACTS.map((f) => (
-          <div key={f.text} className="grid gap-x-8 border-t border-line py-6 sm:grid-cols-[240px_1fr]">
+          <div key={f.text} className="grid gap-x-8 border-t border-line gap-y-4 py-6 sm:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)_300px]">
             <dt className="figure">{f.figure}</dt>
             <dd className="max-w-[62ch] text-lg">
               {f.text}
               <a className="link mt-1 block text-base" href={f.url} target="_blank" rel="noreferrer">{f.source}</a>
             </dd>
+            {f.photo && (
+              <dd className="sm:col-start-2 lg:col-start-3">
+                <Photo photo={f.photo} sizes="(min-width: 1024px) 300px, 92vw" className="photo-small" />
+              </dd>
+            )}
           </div>
         ))}
       </dl>
@@ -285,7 +322,7 @@ function Honest() {
           </div>
         </div>
         <p className="mt-14 border-t border-text/30 pt-5">
-          Every hospital, call and patient here is invented. VACHAN does not diagnose or suggest treatment. In a real emergency, call your local emergency number.
+          Every hospital, call and patient in the demo is invented. Only the photos and the cited research are real. VACHAN does not diagnose or suggest treatment. In a real emergency, call your local emergency number.
         </p>
       </div>
     </section>

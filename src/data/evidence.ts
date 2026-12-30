@@ -1,9 +1,12 @@
+import { PHOTOS, type PhotoInfo } from './photos'
+
 /** Published facts only. Each was checked against the linked page on 30 December 2026. */
 export interface Fact {
   figure: string
   text: string
   source: string
   url: string
+  photo?: PhotoInfo
 }
 
 export const FACTS: Fact[] = [
@@ -22,12 +25,14 @@ export const FACTS: Fact[] = [
   {
     figure: '19%',
     text: 'of those referrals happened only because staff or equipment were not available. A missing anaesthetist was one common reason.',
+    photo: PHOTOS.worker,
     source: 'Same study',
     url: 'https://www.frontiersin.org/journals/health-services/articles/10.3389/frhs.2023.1168277/full',
   },
   {
     figure: 'Most',
     text: 'hospitals assessed had no dedicated blood bank in the emergency department. The AIIMS team studied 100 centres and 34 district hospitals across India.',
+    photo: PHOTOS.blood,
     source: 'The News Minute on the AIIMS report to NITI Aayog, 2021',
     url: 'https://www.thenewsminute.com/news/aiims-report-says-only-3-5-hospital-beds-available-emergency-care-158620',
   },

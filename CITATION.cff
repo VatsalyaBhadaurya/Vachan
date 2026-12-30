@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: Any use of VACHAN must show this citation. See LICENSE.
+title: VACHAN
+type: software
+authors:
+  - name: Nextgen Research Lab and Infrastructure Development Private Limited
+    website: https://nextgenrl.com
+    email: vatsalya@nextgenrl.com
+repository-code: https://github.com/VatsalyaBhadaurya/Vachan
+date-released: 2026-12-30
