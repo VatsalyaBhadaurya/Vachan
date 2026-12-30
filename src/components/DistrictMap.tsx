@@ -11,7 +11,7 @@ const point = (deg: number, r: number) => {
   const a = ((deg - 90) * Math.PI) / 180
   return [r * Math.cos(a), r * Math.sin(a)] as const
 }
-const arc = (from: number, to: number, r: number) => {
+export const arc = (from: number, to: number, r: number) => {
   const [x1, y1] = point(from, r)
   const [x2, y2] = point(to, r)
   return `M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`
@@ -80,25 +80,25 @@ export function DistrictMap({
   return (
     <svg
       viewBox="0 0 1000 730"
-      className="block h-auto w-full rounded-xl bg-panel"
+      className="night block h-auto w-full rounded-2xl bg-panel"
       role="group"
       aria-label="Map of a fictional district with eight fictional hospitals"
     >
       <g aria-hidden="true" fill="none">
         <path
           d="M70 160C150 60 330 30 520 34S880 60 940 190s-10 250-20 330-150 170-330 180-390 10-480-90S-10 260 70 160Z"
-          fill="#1c282f"
+          fill="#1a302d"
           stroke="var(--color-line)"
           strokeWidth="2"
           strokeDasharray="10 7"
         />
         <path
           d="M395 34C370 150 455 210 415 300S230 420 235 520s-40 120-60 150"
-          stroke="#2b4650"
+          stroke="#2c5552"
           strokeWidth="15"
           strokeLinecap="round"
         />
-        <g stroke="#3a4a52" strokeWidth="3">
+        <g stroke="#3b5652" strokeWidth="3">
           <path d="M250 185Q380 240 500 345T860 440" />
           <path d="M535 110Q500 220 500 345T560 540" />
           <path d="M130 470Q320 400 500 345T775 185" />
@@ -171,7 +171,7 @@ export function DistrictMap({
               textAnchor="middle"
               y={R + 36}
               fill="var(--color-text)"
-              stroke="#1c282f"
+              stroke="#1a302d"
               strokeWidth="5"
               paintOrder="stroke"
               className="map-name"

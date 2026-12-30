@@ -6,12 +6,15 @@ An AI voice agent phones hospitals, asks what they can treat right now, and turn
 
 ## Try it
 
-Press **Play demo** for a one-minute guided tour, or use the four screens:
+Open the page and answer the phone. You are the hospital operator, and VACHAN calls you. One tap starts the call. After that it is hands-free: the microphone opens by itself after each question, and a keyboard is there for browsers that cannot listen. Without a model key, the phone plays a scripted call instead.
+
+You can also press **Play demo** for a one-minute tour, or use the screens:
 
 | Screen | What it shows |
 | --- | --- |
+| Home | The call, a two-hospital choice with a slider, the live district, and published evidence |
 | Live map | Rings that fade as answers age, a clock (1x, 60x, pause) and the call queue |
-| Calls | Three scripted replays (Hindi, English, Hinglish) and a Live AI call where you play the operator |
+| Calls | The phone for any of the eight hospitals, and three scripted replays (Hindi, English, Hinglish) |
 | Emergency | A ranking, a re-call of the top three, a re-ranking and a human confirmation |
 | How it works | The formula, assumptions, limits and a pilot plan |
 
@@ -69,6 +72,10 @@ All of them are illustrative, to be measured in a pilot. They live in `src/engin
 - Resources are independent of each other.
 - Travel time is straight-line distance on the fictional map.
 
+## Evidence
+
+The figures and the quotation on the home page come from published sources, linked beside each one and listed in `src/data/evidence.ts`. They describe the problem, not VACHAN. There are no testimonials and no impact figures, because VACHAN has not been used in a hospital.
+
 ## Limits
 
 - Someone on call counts as a yes. The arrival time is shown but not added to the expected minutes.
@@ -91,7 +98,7 @@ All of them are illustrative, to be measured in a pilot. They live in `src/engin
 src/engine/   confidence engine and explanation (pure functions)
 src/data/     fictional hospitals, emergencies and scripts
 src/state/    reducer, clock and call timers
-src/screens/  the four screens
+src/screens/  home, calls, map, emergency and how it works
 shared/       Live AI prompt, schema, turn logic and rate limit
 api/call.ts   the serverless function
 tests/        unit tests, including the required A versus B case

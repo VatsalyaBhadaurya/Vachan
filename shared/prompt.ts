@@ -33,3 +33,8 @@ After every turn, return only valid JSON:
 
 /** The model needs a first user turn before it can speak. */
 export const CALL_CONNECTED = '[The simulated call has connected. The operator has picked up and is listening.]'
+
+export const PREFERS = {
+  hi: '[The operator speaks Hindi. Greet them in Hindi or Hinglish.]',
+  en: '[The operator speaks English. Greet them in English.]',
+}

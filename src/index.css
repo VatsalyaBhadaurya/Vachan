@@ -1,14 +1,15 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-ink: #0f161b;
-  --color-panel: #172127;
-  --color-raised: #202c33;
-  --color-line: #33424a;
-  --color-text: #ece8de;
-  --color-muted: #a9b5b9;
-  --color-stale: #64737b;
-  --color-fresh: #f5a83c;
+  /* Daylight by default. The map and the phone use the night set below. */
+  --color-ink: #f0f4f3;
+  --color-panel: #ffffff;
+  --color-raised: #e1e9e7;
+  --color-line: #bccac7;
+  --color-text: #0e2422;
+  --color-muted: #48605c;
+  --color-stale: #7f918e;
+  --color-fresh: #f2a00f;
   --font-sans: 'Anek Devanagari Variable', 'Noto Sans Devanagari', system-ui, sans-serif;
 }
 
@@ -16,7 +17,6 @@
   html {
     background: var(--color-ink);
     color: var(--color-text);
-    color-scheme: dark;
     font-variant-numeric: tabular-nums;
   }
   body {
@@ -44,13 +44,90 @@
 }
 
 @layer components {
+  .night {
+    --color-ink: #0c1b1a;
+    --color-panel: #142725;
+    --color-raised: #213735;
+    --color-line: #35504c;
+    --color-text: #f3f1e8;
+    --color-muted: #aabbb7;
+    --color-stale: #64797a;
+    --color-fresh: #ffb524;
+    color: var(--color-text);
+    color-scheme: dark;
+  }
+  /* Marigold band: full strength at the end of the page, fading in the hero. */
+  .hero, .hero-flat {
+    --color-muted: #2f3f38;
+    --color-line: #0e242240;
+  }
+  .hero .bg-panel { --color-muted: #48605c; --color-line: #bccac7; }
+  .hero { transition: background 1s linear; }
+  .hero-flat { background: #ffb524; }
+
+  .display {
+    font-size: clamp(2.9rem, 8.2vw, 6.6rem);
+    font-weight: 800;
+    font-stretch: 82%;
+    line-height: 0.94;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .headline {
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    font-weight: 800;
+    font-stretch: 86%;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  .figure {
+    font-size: clamp(2.6rem, 5vw, 4rem);
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 1;
+  }
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover { text-decoration-thickness: 2px; }
+  .hatch {
+    background: repeating-linear-gradient(135deg, var(--color-stale) 0 3px, transparent 3px 7px);
+  }
+
+  .choice {
+    @apply rounded-2xl p-6;
+    background: var(--color-panel);
+    box-shadow: inset 0 0 0 2px var(--color-line);
+  }
+  .choice:hover { box-shadow: inset 0 0 0 2px var(--color-text); }
+  .choice-on { box-shadow: inset 0 0 0 3px var(--color-text); }
+  .range { height: 32px; accent-color: var(--color-text); }
+
+  .phone {
+    @apply mx-auto flex w-full max-w-[340px] flex-col overflow-hidden;
+    height: 660px;
+    border-radius: 46px;
+    background: var(--color-ink);
+    border: 9px solid #050d0c;
+    outline: 1px solid #2b4340;
+    outline-offset: -9px;
+    box-shadow: 0 30px 50px -22px #0e242299;
+  }
+  .phone [role='log'] { scrollbar-width: none; }
+  .round { transition: transform 0.12s; }
+  .round:active:not(:disabled) { transform: scale(0.92); }
+  .round-answer { background: #12833f; color: #fff; }
+  .round-end { background: #d32f37; color: #fff; }
+
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-semibold;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 pb-1.5 pt-2.5 font-semibold;
     background: var(--color-raised);
     box-shadow: inset 0 0 0 1px var(--color-line);
   }
   .btn:hover:not(:disabled) {
-    background: #2a3840;
+    background: color-mix(in oklab, var(--color-raised) 85%, var(--color-text));
   }
   .btn:disabled {
     color: var(--color-muted);
@@ -62,7 +139,11 @@
     box-shadow: none;
   }
   .btn-primary:hover:not(:disabled) {
-    background: #fff;
+    background: color-mix(in oklab, var(--color-text) 85%, var(--color-ink));
+  }
+  .btn-outline {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px var(--color-text);
   }
   .panel {
     @apply rounded-xl p-4 sm:p-5;
@@ -73,7 +154,7 @@
     background: var(--color-raised);
   }
   .seg > button {
-    @apply min-h-9 min-w-11 rounded-md px-3 text-sm font-semibold;
+    @apply min-h-9 min-w-11 rounded-md px-3 pt-0.5 text-sm font-semibold;
     color: var(--color-muted);
   }
   .seg > button[aria-pressed='true'] {
@@ -120,6 +201,26 @@
   animation-delay: var(--o, 0s);
 }
 
+@keyframes wiggle {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30%, 50% { transform: rotate(-14deg); }
+  20%, 40% { transform: rotate(14deg); }
+}
+.wiggle { animation: wiggle 1.6s ease-in-out infinite; }
+
+@keyframes dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+.dots i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--color-text);
+  animation: dot 1.2s infinite;
+}
+.dots i:nth-child(2) { animation-delay: 0.15s; }
+.dots i:nth-child(3) { animation-delay: 0.3s; }
+
 @keyframes heard {
   from { background: color-mix(in oklab, var(--color-fresh) 35%, transparent); }
   to { background: transparent; }
@@ -135,6 +236,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ring-out { animation: none; transform: scale(1.35); opacity: 0.8; }
   .wave-on .wave-bar { animation: none; transform: scaleY(0.6); }
-  .heard, .route { animation: none; }
+  .heard, .route, .wiggle, .dots i { animation: none; }
+  .hero, .round { transition: none; }
   .route { stroke-dasharray: none; }
 }

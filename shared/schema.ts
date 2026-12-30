@@ -36,6 +36,8 @@ const operatorTurn = z.object({
 export type Turn = z.infer<typeof agentTurn> | z.infer<typeof operatorTurn>
 
 export const callRequestSchema = z.object({
+  /** The language the visitor chose on the phone, so the greeting matches it. */
+  language: z.enum(['hi', 'en']).optional(),
   turns: z
     .array(z.discriminatedUnion('role', [agentTurn, operatorTurn]))
     .max(MAX_OPERATOR_TURNS * 2 + 2)

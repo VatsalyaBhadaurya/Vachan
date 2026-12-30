@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { RecordFields, Transcript, Waveform } from '../components/CallParts'
+import { Icon } from '../components/Icons'
 import type { SpokenAnswers } from '../data/hospitals'
 import { heardSoFar, SCRIPTS } from '../data/scripts'
 import { speakLine, useHasVoice } from '../lib/speech'
 import { useStore } from '../state/store'
 
-export function ScriptedCall({ voiceOn }: { voiceOn: boolean }) {
+export function ScriptedCall() {
+  const [voiceOn, setVoiceOn] = useState(true)
   const { state, dispatch } = useStore()
   const [scriptId, setScriptId] = useState('hinglish')
   const [shown, setShown] = useState(0)
@@ -84,14 +86,23 @@ export function ScriptedCall({ voiceOn }: { voiceOn: boolean }) {
         <div className="mt-2">
           <Transcript lines={script.lines.slice(0, shown)} empty="Play the call to see it line by line." />
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {playing ? (
-            <button type="button" className="btn" onClick={() => setPlaying(false)}>Pause call</button>
-          ) : (
-            <button type="button" className="btn btn-primary" onClick={paused ? () => setPlaying(true) : start}>
-              {paused ? 'Resume call' : done ? 'Play again' : 'Play call'}
-            </button>
-          )}
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            className="round grid size-14 place-items-center rounded-full bg-text text-ink"
+            aria-label={playing ? 'Pause call' : paused ? 'Resume call' : done ? 'Play call again' : 'Play call'}
+            onClick={playing ? () => setPlaying(false) : paused ? () => setPlaying(true) : start}
+          >
+            <Icon name={playing ? 'pause' : 'play'} className="size-7" />
+          </button>
+          <button
+            type="button"
+            className="round grid size-14 place-items-center rounded-full bg-raised"
+            aria-label={voiceOn ? 'Turn voice off' : 'Turn voice on'}
+            onClick={() => setVoiceOn(!voiceOn)}
+          >
+            <Icon name="speaker" off={!voiceOn} />
+          </button>
           {shown > 0 && !done && (
             <button type="button" className="btn" onClick={finish}>Skip to the end</button>
           )}

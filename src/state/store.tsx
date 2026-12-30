@@ -9,6 +9,7 @@ import {
   type Dispatch,
   type ReactNode,
 } from 'react'
+import { useRoute } from '../lib/useRoute'
 import { initialState, reducer, type Action, type State } from './reducer'
 
 const TICK_MS = 250
@@ -28,18 +29,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, initialState)
   const timers = useRef(new Set<number>())
 
+  // Away from the map and ranking nobody can see time pass, so it runs at normal speed.
+  const route = useRoute()
+  const speed = route === 'map' || route === 'emergency' ? state.speed : Math.min(state.speed, 1)
+
   useEffect(() => {
-    if (state.speed === 0) return
+    if (speed === 0) return
     let last = performance.now()
     const id = window.setInterval(() => {
       const t = performance.now()
       // A hidden tab throttles timers. Cap the step so hours do not jump past.
       const seconds = Math.min(1, (t - last) / 1000)
       last = t
-      dispatch({ type: 'tick', minutes: (seconds * state.speed) / 60 })
+      dispatch({ type: 'tick', minutes: (seconds * speed) / 60 })
     }, TICK_MS)
     return () => window.clearInterval(id)
-  }, [state.speed])
+  }, [speed])
 
   // Emergency sequence: show the ranking, ring the top three, then re-rank.
   const phase = state.emergency?.phase

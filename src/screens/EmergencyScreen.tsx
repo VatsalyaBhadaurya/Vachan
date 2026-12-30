@@ -212,11 +212,8 @@ function RankList({ ranking, needed, now, ringing }: {
             <div className="mt-1.5 flex h-2.5 gap-0.5 pl-8" aria-hidden="true">
               <span className="rounded-l bg-text" style={{ width: `${(r.travelMinutes / longest) * 100}%` }} />
               <span
-                className="rounded-r"
-                style={{
-                  width: `${(risk / longest) * 100}%`,
-                  background: 'repeating-linear-gradient(135deg, var(--color-stale) 0 3px, transparent 3px 7px)',
-                }}
+                className="hatch rounded-r"
+                style={{ width: `${(risk / longest) * 100}%` }}
               />
             </div>
             <p className="mt-1 pl-8 text-sm text-muted">

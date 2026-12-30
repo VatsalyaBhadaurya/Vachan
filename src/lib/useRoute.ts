@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 
-export const ROUTES = ['map', 'call', 'emergency', 'how'] as const
+export const ROUTES = ['home', 'map', 'call', 'emergency', 'how'] as const
 export type Route = (typeof ROUTES)[number]
 
 const read = (): Route => {
   const hash = window.location.hash.replace(/^#\/?/, '')
-  return ROUTES.find((r) => r === hash) ?? 'map'
+  return ROUTES.find((r) => r === hash) ?? 'home'
 }
 
 export const go = (route: Route) => {

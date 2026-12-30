@@ -6,7 +6,7 @@ import {
   type Turn,
 } from './schema.js'
 import { MAX_OPERATOR_TURNS } from './limits.js'
-import { CALL_CONNECTED } from './prompt.js'
+import { CALL_CONNECTED, PREFERS } from './prompt.js'
 
 export interface ModelMessage {
   role: 'user' | 'assistant'
@@ -45,9 +45,10 @@ export function providerError(
   }
 }
 
-export function toMessages(turns: Turn[]): ModelMessage[] {
+export function toMessages(turns: Turn[], language?: 'hi' | 'en'): ModelMessage[] {
+  const opening = language ? `${CALL_CONNECTED} ${PREFERS[language]}` : CALL_CONNECTED
   return [
-    { role: 'user', content: CALL_CONNECTED },
+    { role: 'user', content: opening },
     ...turns.map(
       (t): ModelMessage =>
         t.role === 'agent'
@@ -72,11 +73,11 @@ export async function runTurn(body: unknown, callModel: CallModel): Promise<Agen
   if (!request.success) {
     throw new TurnError(400, 'bad_request', 'That message could not be read. Keep it under 400 characters.')
   }
-  const { turns } = request.data
+  const { turns, language } = request.data
   if (turns.filter((t) => t.role === 'operator').length > MAX_OPERATOR_TURNS) {
     throw new TurnError(409, 'call_limit', `This call reached its limit of ${MAX_OPERATOR_TURNS} turns.`)
   }
-  const messages = toMessages(turns)
+  const messages = toMessages(turns, language)
   for (let attempt = 0; attempt < 2; attempt++) {
     const reply = parseReply(await callModel(messages))
     if (reply) return { ...reply, record: enforceEvidence(reply.record) }

@@ -51,7 +51,7 @@ export function Transcript({ lines, empty }: { lines: TranscriptLine[]; empty: s
           <div className="text-xs font-semibold text-muted">
             {l.who === 'vachan' ? 'VACHAN (AI)' : 'Operator'}
           </div>
-          <p className={`mt-0.5 inline-block rounded-lg px-3 py-2 text-left ${l.who === 'vachan' ? 'bg-raised' : 'bg-[#33424a]'}`}>
+          <p className={`mt-0.5 inline-block rounded-lg px-3 py-2 text-left ${l.who === 'vachan' ? 'bg-raised' : 'bg-line'}`}>
             {l.text}
             {l.gloss && <span className="mt-1 block text-sm text-muted">{l.gloss}</span>}
           </p>
@@ -61,39 +61,46 @@ export function Transcript({ lines, empty }: { lines: TranscriptLine[]; empty: s
   )
 }
 
+export function AnswerRows({ record }: { record: Partial<SpokenAnswers> }) {
+  return (
+    <dl className="mt-2 divide-y divide-line">
+      {RESOURCES.map((r) => {
+        const answer = record[r]
+        const detail = answer && answerDetail(answer)
+        return (
+          <div
+            // Remount when the answer changes, so the highlight plays again.
+            key={`${r}-${answer?.status}-${answer?.quote}`}
+            className={`-mx-2 rounded px-2 py-2 ${answer ? 'heard' : ''}`}
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <dt className="font-semibold">{RESOURCE_LABEL[r]}</dt>
+              <dd className={answer ? 'font-semibold' : 'text-muted'}>
+                {answer ? (
+                  <>
+                    <span aria-hidden="true">{STATUS_GLYPH[answer.status]} </span>
+                    {STATUS_LABEL[answer.status]}
+                    {detail && <span className="font-normal text-muted"> ({detail})</span>}
+                  </>
+                ) : (
+                  'Not heard yet'
+                )}
+              </dd>
+            </div>
+            {answer?.quote && <dd className="text-sm text-muted">“{answer.quote}”</dd>}
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
 export function RecordFields({ record, saved }: { record: Partial<SpokenAnswers>; saved: string | null }) {
   return (
     <section className="panel self-start" aria-labelledby="record-title">
-      <h2 id="record-title" className="text-xl font-bold">Record</h2>
+      <h2 id="record-title" className="text-xl font-bold">What VACHAN writes down</h2>
       <p className="text-sm text-muted">Only what the operator says. Unsure means unknown, not no.</p>
-      <dl className="mt-2 divide-y divide-line">
-        {RESOURCES.map((r) => {
-          const answer = record[r]
-          return (
-            <div
-              // Remount when the answer changes, so the highlight plays again.
-              key={`${r}-${answer?.status}-${answer?.quote}`}
-              className={`-mx-2 rounded px-2 py-2.5 ${answer ? 'heard' : ''}`}
-            >
-              <div className="flex items-baseline justify-between gap-3">
-                <dt className="font-semibold">{RESOURCE_LABEL[r]}</dt>
-                <dd className={answer ? '' : 'text-muted'}>
-                  {answer ? (
-                    <>
-                      <span aria-hidden="true">{STATUS_GLYPH[answer.status]} </span>
-                      {STATUS_LABEL[answer.status]}
-                      {answerDetail(answer) && <span className="text-muted"> ({answerDetail(answer)})</span>}
-                    </>
-                  ) : (
-                    'Not heard yet'
-                  )}
-                </dd>
-              </div>
-              {answer?.quote && <dd className="text-sm text-muted">“{answer.quote}”</dd>}
-            </div>
-          )
-        })}
-      </dl>
+      <AnswerRows record={record} />
       <p className="mt-3 min-h-12 border-t border-line pt-3" role="status">
         {saved ?? 'Saved to the map only after the operator confirms the read-back.'}
       </p>

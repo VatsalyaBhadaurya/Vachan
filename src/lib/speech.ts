@@ -1,6 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { Lang } from '../data/scripts'
 
+/** Safari only lets a page speak later if it speaks once inside a tap. */
+export function unlockSpeech() {
+  if (!synth) return
+  const u = new SpeechSynthesisUtterance(' ')
+  u.volume = 0
+  synth.speak(u)
+}
+
 const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined
 
 /** Never reads Hindi script with an English voice: the result is not understandable. */
@@ -61,7 +69,7 @@ export function speakLine(
 }
 
 interface RecognitionResult {
-  results: ArrayLike<ArrayLike<{ transcript: string }>>
+  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>
 }
 export interface Recognition {
   lang: string

@@ -10,7 +10,11 @@ import { useStore } from '../state/store'
 export function MapScreen({ locked }: { locked: boolean }) {
   const { state, placeCall } = useStore()
   const { hospitals, now, ringing } = state
-  const [selectedId, setSelectedId] = useState('meghdhara')
+  const [selectedId, setSelectedId] = useState(() =>
+    locked
+      ? 'meghdhara'
+      : hospitals.reduce((last, h) => ((h.lastCallAt ?? 0) > (last.lastCallAt ?? 0) ? h : last)).id,
+  )
   const selected = hospitals.find((h) => h.id === selectedId)!
   const mapArea = useRef<HTMLDivElement>(null)
   // During the guided demo the whole map must stay visible above the caption bar.

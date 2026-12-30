@@ -56,6 +56,10 @@ describe('runTurn', () => {
     await expect(runTurn(body, model)).rejects.toMatchObject({ status: 400 })
     expect(model).not.toHaveBeenCalled()
   })
+  it('tells the model which language the visitor chose', () => {
+    expect(toMessages([], 'en')[0].content).toContain('English')
+    expect(toMessages([], 'hi')[0].content).toContain('Hindi')
+  })
   it('starts with a user message and alternates', () => {
     expect(toMessages(turns(2)).map((m) => m.role)).toEqual(['user', 'assistant', 'user', 'assistant', 'user'])
   })
