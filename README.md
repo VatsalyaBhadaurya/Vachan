@@ -56,10 +56,10 @@ A one-minute guided demo is built in. A strip at the end of every screen shows w
 
 ```mermaid
 flowchart LR
-  V[Visitor's browser] -->|site| P[GitHub Pages]
-  V -->|/api/call| W[Cloudflare Worker]
-  W -->|text of the call| G[Gemini]
-  W -->|checked record| V
+  V["Visitor's browser"] -->|"site"| P[GitHub Pages]
+  V -->|"/api/call"| W[Cloudflare Worker]
+  W -->|"text of the call"| G[Gemini]
+  W -->|"checked record"| V
 ```
 
 The map, ranking and fading trust run in the browser. The Worker holds the API key, validates each reply and applies the "unknown" rule.
