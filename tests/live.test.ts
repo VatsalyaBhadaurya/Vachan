@@ -92,7 +92,13 @@ describe('on-call staff', () => {
     expect(surgeon('unknown', 30, '')).toBe('unknown')
     expect(surgeon('unknown', 30, 'Maybe 30 minutes')).toBe('unknown')
   })
-  it('never overrides a no', () => {
+  it('corrects a no when the operator said on call with a time', () => {
+    expect(surgeon('no', 20, 'He is on call, twenty minutes')).toBe('yes')
+    expect(surgeon('no', 30, 'सर्जन ऑन कॉल हैं, तीस मिनट लगेंगे।')).toBe('yes')
+    expect(surgeon('no', 20, 'Maybe, he is on call, 20 minutes')).toBe('unknown')
+  })
+  it('never overrides a plain no', () => {
+    expect(surgeon('no', null, 'No surgeon on call today')).toBe('no')
     expect(surgeon('no', 30, 'No, not today')).toBe('no')
   })
 })

@@ -52,6 +52,9 @@ export const callRequestSchema = z.object({
 const HEDGE =
   /\b(i think|i guess|maybe|perhaps|probably|might|not sure|unsure|shayad|lagta hai|pata nahi|pakka nahi)\b|शायद|लगता है|पता नहीं|पक्का नहीं/i
 
+/** The operator's words describe someone who is on call or on the way. */
+const ON_CALL = /on[\s-]?call|\bmin(ute)?s?\b|\bhours?\b|\bghant[ae]|ऑन[\s-]?कॉल|मिनट|घंट/i
+
 /**
  * Second check on the model. A yes or no needs the operator's own words behind it,
  * and a hedge is not an answer. Anything else is stored as unknown.
@@ -61,11 +64,13 @@ export function enforceEvidence(record: CallRecord): CallRecord {
     field.status !== 'unknown' && (!field.quote.trim() || HEDGE.test(field.quote))
       ? { ...field, status: 'unknown' }
       : field
-  // Models disagree on whether "on call, 30 minutes" is a yes. Here it always is,
-  // and the arrival time is kept beside it.
+  // Models file "on call, 30 minutes" as yes, no or unknown. Here it always counts as
+  // yes, with the arrival time beside it. A plain "no" stays a no.
   const checkPerson = (field: z.infer<typeof person>) =>
     check(
-      field.status === 'unknown' && field.arrival_minutes !== null && field.quote.trim()
+      field.arrival_minutes !== null &&
+        field.quote.trim() &&
+        (field.status === 'unknown' || (field.status === 'no' && ON_CALL.test(field.quote)))
         ? { ...field, status: 'yes' as const }
         : field,
     )
