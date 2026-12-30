@@ -19,8 +19,29 @@ export class TurnError extends Error {
     readonly status: number,
     readonly code: string,
     message: string,
+    /** For the server log. Must not contain visitor text. */
+    readonly logNote?: string,
   ) {
     super(message)
+  }
+}
+
+/** One wording for each kind of provider failure, whichever model is in use. */
+export function providerError(
+  kind: 'refused' | 'bad_key' | 'busy' | 'timeout' | 'failed',
+  httpStatus?: number,
+): TurnError {
+  switch (kind) {
+    case 'refused':
+      return new TurnError(422, 'refused', 'The AI declined to answer that line. Try different words.')
+    case 'bad_key':
+      return new TurnError(503, 'not_configured', 'Live AI is not set up correctly on this site. Scripted replay still works.', 'the provider rejected the API key')
+    case 'busy':
+      return new TurnError(429, 'provider_busy', 'The AI service is busy or over its quota. Wait a moment, then send your line again.', 'provider rate limit or quota reached')
+    case 'timeout':
+      return new TurnError(504, 'timeout', 'The AI service did not answer in time. Send your line again.', 'provider timeout or connection failure')
+    case 'failed':
+      return new TurnError(502, 'provider_error', 'The AI service returned an error. Send your line again, or use Scripted replay.', `provider returned HTTP ${httpStatus}`)
   }
 }
 

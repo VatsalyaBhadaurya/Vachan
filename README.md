@@ -17,7 +17,7 @@ Press **Play demo** for a one-minute guided tour, or use the four screens:
 
 ## Setup
 
-Needs Node 20 or later.
+Needs Node 22 or later.
 
 ```bash
 npm install
@@ -34,8 +34,14 @@ Copy `.env.example` to `.env.local`, or set these in Vercel under Settings > Env
 
 | Name | Needed for | Notes |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | Live AI | Read only by the server function. Never prefix it with `VITE_`. |
+| `GEMINI_API_KEY` | Live AI with Gemini | Create one in Google AI Studio. |
+| `GEMINI_MODEL` | Optional | Defaults to `gemini-3.8-flash`. The model must support thinking levels. |
+| `ANTHROPIC_API_KEY` | Live AI with Claude | Used only when no Gemini key is set. |
 | `ANTHROPIC_MODEL` | Optional | Defaults to `claude-opus-5-6`. The model must support structured outputs and the `effort` setting. |
+
+Set one key, not both. Only the server function reads it. Never prefix it with `VITE_`.
+
+On Gemini's free tier, Google may use what visitors type to improve its products, and people may review it. Google also requires the paid tier for users in the EEA, Switzerland or the UK. For a public link, use a project with billing on.
 
 ## Deploy to Vercel
 

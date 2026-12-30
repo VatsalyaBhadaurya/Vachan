@@ -8,7 +8,7 @@ function localApi(mode: string): Plugin {
   return {
     name: 'local-api',
     configureServer(server) {
-      for (const [key, value] of Object.entries(loadEnv(mode, process.cwd(), 'ANTHROPIC_'))) {
+      for (const [key, value] of Object.entries(loadEnv(mode, process.cwd(), ['ANTHROPIC_', 'GEMINI_']))) {
         process.env[key] ??= value
       }
       server.middlewares.use('/api/call', async (req, res) => {

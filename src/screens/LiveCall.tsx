@@ -192,7 +192,7 @@ export function LiveCall({ voiceOn }: { voiceOn: boolean }) {
           <span className="mb-2 rounded border border-muted px-2 py-0.5 text-sm font-semibold">Live AI</span>
         </div>
         <p className="my-2 text-muted">
-          Answer in Hindi, English or both. Try “I think so” for one answer. Do not enter real patient or hospital details: your words are sent to an AI service.
+          Answer in Hindi, English or both. Try “I think so” for one answer. Do not enter real patient or hospital details: your words are sent to an AI service, which may store and review them.
         </p>
         <Waveform
           active={speaking || listening}
