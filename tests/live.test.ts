@@ -75,6 +75,24 @@ describe('enforceEvidence', () => {
   })
 })
 
+describe('on-call staff', () => {
+  const surgeon = (status: 'yes' | 'no' | 'unknown', arrival_minutes: number | null, quote: string) =>
+    enforceEvidence({ ...reply().record, surgeon: { status, arrival_minutes, quote } }).surgeon.status
+
+  it('counts a stated arrival time as yes, in any language', () => {
+    expect(surgeon('unknown', 30, 'सर्जन ऑन कॉल हैं, तीस मिनट लगेंगे।')).toBe('yes')
+    expect(surgeon('yes', 20, 'He is on call, about 20 minutes')).toBe('yes')
+  })
+  it('stays unknown without a time, without words, or with a hedge', () => {
+    expect(surgeon('unknown', null, 'He is on call')).toBe('unknown')
+    expect(surgeon('unknown', 30, '')).toBe('unknown')
+    expect(surgeon('unknown', 30, 'Maybe 30 minutes')).toBe('unknown')
+  })
+  it('never overrides a no', () => {
+    expect(surgeon('no', 30, 'No, not today')).toBe('no')
+  })
+})
+
 describe('rate limiter', () => {
   it('blocks past the limit, per key, and recovers', () => {
     const allow = createRateLimiter([{ limit: 2, windowMs: 1000 }])

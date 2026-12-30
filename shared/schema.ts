@@ -59,12 +59,20 @@ export function enforceEvidence(record: CallRecord): CallRecord {
     field.status !== 'unknown' && (!field.quote.trim() || HEDGE.test(field.quote))
       ? { ...field, status: 'unknown' }
       : field
+  // Models disagree on whether "on call, 30 minutes" is a yes. Here it always is,
+  // and the arrival time is kept beside it.
+  const checkPerson = (field: z.infer<typeof person>) =>
+    check(
+      field.status === 'unknown' && field.arrival_minutes !== null && field.quote.trim()
+        ? { ...field, status: 'yes' as const }
+        : field,
+    )
   return {
     icu_bed: check(record.icu_bed),
     ventilator: check(record.ventilator),
     blood: check(record.blood),
-    anaesthetist: check(record.anaesthetist),
-    surgeon: check(record.surgeon),
+    anaesthetist: checkPerson(record.anaesthetist),
+    surgeon: checkPerson(record.surgeon),
     oxygen: check(record.oxygen),
   }
 }
